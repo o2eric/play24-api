@@ -16,6 +16,11 @@ wersjonowanie wg [SemVer](https://semver.org/lang/pl/).
 - **`offers` zwracało `HTTP 404`** — Play podbił mikroserwis z `ms-offers v12` na **v13** (v12 → 404).
 
 ### Added
+- **`history --date-from/--date-to`** i `Play24.history(date_from, date_to)` — zakres dat historii aktywności.
+  Endpoint `ms-activities/v2/activities/{userId}/history` wymaga query `start`/`end` (jak w apce, `ga.java`);
+  dotąd `history` wysyłało gołe GET i dostawało `HTTP 500`. Daty `YYYY-MM-DD` (pełne doby w strefie lokalnej)
+  lub ISO-8601 date-time; domyślnie ostatnie 7 dni. Helper `history_range()` + `tests/test_history.py`.
+  To samo w MCP: nowe narzędzie `play24_history(msisdn, date_from, date_to)`.
 - `tests/test_catalog.py` (stdlib `unittest`, bez nowych zależności): kontrakt adaptera katalogu na próbce 1:1
   z żywej odpowiedzi i DTO z APK (`ComponentDto`/`StateDto`/`PriceDto`/`OperationDto`). Uruchom:
   `python3 -m unittest tests/test_catalog.py`.

@@ -57,7 +57,7 @@ Konfiguracja klienta MCP (np. `claude_desktop_config.json`):
 }
 ```
 Narzędzia: `play24_accounts`, `play24_summary`, `play24_balance`, `play24_counters`,
-`play24_packages`, `play24_account`, `play24_numbers`, `play24_raw`, `play24_register_start`,
+`play24_packages`, `play24_account`, `play24_numbers`, `play24_history`, `play24_raw`, `play24_register_start`,
 `play24_register_complete`, `play24_switch`, `play24_activate`, `play24_deactivate`
 oraz zasób `play24://accounts`.
 

@@ -149,7 +149,11 @@ def cmd_notifications(args):
 
 
 def cmd_history(args):
-    _p(_client(args).raw("GET", "ms-activities", 2, "activities/{userId}/history"))
+    try:
+        lib.history_range(args.date_from, args.date_to)  # walidacja przed logowaniem
+    except ValueError as e:
+        sys.exit(f"Błąd: {e}")
+    _p(_client(args).history(args.date_from, args.date_to))
 
 
 def cmd_sim(args):
@@ -285,11 +289,19 @@ def main():
         ("account",       cmd_account,       "dane konta/klienta"),
         ("components",    cmd_components,    "usługi / komponenty taryfy (surowo)"),
         ("notifications", cmd_notifications, "powiadomienia"),
-        ("history",       cmd_history,       "historia aktywności"),
         ("sim",           cmd_sim,           "informacje o SIM"),
     ]:
         sp = sub.add_parser(name, parents=[common], help=helptxt)
         sp.set_defaults(fn=fn)
+
+    sph = sub.add_parser("history", parents=[common],
+                         help=f"historia aktywności (domyślnie ostatnie {lib.HISTORY_DEFAULT_DAYS} dni)")
+    sph.add_argument("--date-from", metavar="DATA",
+                     help="początek: YYYY-MM-DD (od 00:00:00) lub ISO-8601 date-time; "
+                          f"domyślnie {lib.HISTORY_DEFAULT_DAYS - 1} dni przed --date-to")
+    sph.add_argument("--date-to", metavar="DATA",
+                     help="koniec: YYYY-MM-DD (do 23:59:59) lub ISO-8601 date-time; domyślnie dziś")
+    sph.set_defaults(fn=cmd_history)
 
     sub.add_parser("whoami", help="pokaż lokalny stan (profile, aktywny numer)").set_defaults(fn=cmd_whoami)
 

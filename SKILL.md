@@ -38,7 +38,7 @@ uv run play24-json account  --msisdn 48XXXXXXXXX # dane klienta
 ## Natywnie przez MCP (typowane narzędzia)
 Dla klientów MCP: `uv run play24-mcp` (stdio). Narzędzia: `play24_accounts`, `play24_summary`,
 `play24_balance`, `play24_counters`, `play24_packages`, `play24_account`, `play24_numbers`,
-`play24_raw` oraz (operacje na koncie) `play24_register_start`/`play24_register_complete`,
+`play24_history` (zakres dat: `date_from`/`date_to`), `play24_raw` oraz (operacje na koncie) `play24_register_start`/`play24_register_complete`,
 `play24_switch`, `play24_activate`/`play24_deactivate`. Te same dane co JSON-CLI, bez parsowania stdout.
 
 ### Kontrakt JSON
