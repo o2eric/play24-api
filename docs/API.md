@@ -198,6 +198,12 @@ POST `transactions/{userId}/status` · POST `transactions/{userId}/instruments`
 ### Aktywności / historia (ms-activities v2)
 GET `activities/{userId}/history` · GET `activities/{userId}/additional-costs`
 
+`history` wymaga query **`start`** i **`end`** (bez nich `HTTP 500`): date-time z offsetem, bez milisekund,
+np. `?start=2026-11-27T00:00:00%2B01:00&end=2026-12-04T23:59:59%2B01:00` (apka: `ga.java`, strefa telefonu).
+Za szeroki zakres → `HTTP 409 AC0002`. Odpowiedź `HistoryDto {history:[{type: CALLS|DATA|MESSAGES|PURCHASES,
+activities, summary}], synchronized}`; w `DATA` jedna aktywność na dobę (`date` = lokalna północ,
+`allAmount` np. `"111 MB"`, `parts` = rekordy taryfikacji w ciągu doby). W bibliotece: `Play24.history(date_from, date_to)`.
+
 ### SIM / eSIM (ms-sim v2)
 GET `sim/{userId}/information` · GET `sim/{userId}/information/multisim/{multiSimInstanceId}` ·
 POST `sim/{userId}/components/multisim` · POST `esim/{userId}/order` · POST `verify/{userId}/puk`

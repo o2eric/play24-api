@@ -113,6 +113,21 @@ def play24_numbers(msisdn: str, kind: str = "VOICE", service_type: str = "PREPAI
 
 
 @mcp.tool()
+def play24_history(msisdn: str, date_from: str | None = None, date_to: str | None = None,
+                   kind: str = "VOICE", service_type: str = "PREPAID") -> dict:
+    """Historia aktywności (sekcje CALLS/DATA/MESSAGES/PURCHASES) w zakresie dat.
+    date_from/date_to: YYYY-MM-DD (pełne doby w strefie lokalnej) lub ISO-8601 date-time z offsetem.
+    Domyślnie ostatnie 7 dni do dziś. Sekcja DATA = jedna aktywność na dobę (allAmount = zużycie doby,
+    np. "111 MB"); synchronized=false → najnowsza doba może być niepełna. Za szeroki zakres → HTTP 409 AC0002."""
+    try:
+        lib.history_range(date_from, date_to)  # walidacja przed logowaniem
+        data = _client(msisdn, kind, service_type).history(date_from, date_to)
+        return _ok("history", msisdn=msisdn, date_from=date_from, date_to=date_to, data=data)
+    except Exception as e:  # noqa: BLE001
+        return _err("history", e)
+
+
+@mcp.tool()
 def play24_raw(msisdn: str, method: str, ms: str, version: str, path: str,
                body: dict | None = None, kind: str = "VOICE", service_type: str = "PREPAID") -> dict:
     """Dowolny endpoint bramki (zaawansowane). path może zawierać {userId} (podstawiane).

@@ -28,7 +28,8 @@ uv run play24 finances           # podsumowanie finansów
 uv run play24 invoices           # faktury / dokumenty
 uv run play24 components         # usługi / komponenty taryfy (surowo)
 uv run play24 notifications      # powiadomienia
-uv run play24 history            # historia aktywności
+uv run play24 history            # historia aktywności z ostatnich 7 dni (połączenia/dane/SMS/zakupy)
+uv run play24 history --date-from 2026-11-01 --date-to 2026-11-30   # wybrany zakres dat
 uv run play24 sim                # informacje o SIM
 
 uv run play24 numbers            # numery na koncie (jedno konto, wiele numerów)
@@ -44,6 +45,12 @@ uv run play24 deactivate <id>    # WYŁĄCZ pakiet
 `activate`/`deactivate` przyjmują `--otp <KOD>` (gdy serwer poprosi o SMS), `--email`
 (wymagany raz na konto przy 1. zakupie), `--yes` (pomiń potwierdzenie), `--no-stepup`
 (nie próbuj auto-autoryzacji FIDO). Mechanika SCA: [ACTIVATION.md](ACTIVATION.md).
+
+`history` przyjmuje `--date-from` / `--date-to` jako `YYYY-MM-DD` (pełne doby w lokalnej strefie:
+od 00:00:00 do 23:59:59) albo pełny ISO-8601 date-time (`2026-11-27T06:00:00+01:00`). Bez opcji:
+ostatnie 7 dni do dziś; samo `--date-to` przesuwa to 7-dniowe okno, samo `--date-from` kończy się dziś.
+Za szeroki zakres serwer odrzuca błędem `HTTP 409 AC0002`. W sekcji `DATA` jest jedna aktywność na dobę
+(`allAmount` = suma doby); bieżący dzień może jeszcze nie być policzony (`synchronized: false`).
 
 ## Dowolny endpoint
 ```bash

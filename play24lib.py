@@ -403,6 +403,48 @@ def days_until(s):
 
 
 
+# ---- zakres dat dla ms-activities/v2 .../history (apka: start/end wymagane, inaczej HTTP 500)
+HISTORY_DEFAULT_DAYS = 7
+
+
+def _as_local_dt(v, end_of_day):
+    """'YYYY-MM-DD' | ISO date-time | date | datetime → aware datetime (strefa lokalna, bez ms).
+    Sama data: start → 00:00:00, koniec → 23:59:59."""
+    if isinstance(v, _dt.datetime):
+        d = v
+    elif isinstance(v, _dt.date):
+        d = _dt.datetime.combine(v, _dt.time(23, 59, 59) if end_of_day else _dt.time())
+    else:
+        s = str(v).strip()
+        try:
+            day = _dt.date.fromisoformat(s)
+        except ValueError:
+            d = parse_dt(s)
+            if d is None:
+                raise ValueError(f"niepoprawna data: {v!r} (oczekiwane YYYY-MM-DD lub ISO-8601)")
+        else:
+            return _as_local_dt(day, end_of_day)
+    if d.tzinfo is None:
+        d = d.astimezone()  # naiwna = czas lokalny
+    return d.replace(microsecond=0)
+
+
+def history_range(date_from=None, date_to=None, today=None):
+    """Parametry query {start,end} dla historii aktywności, jak w apce (ga.java):
+    date-time z offsetem, bez milisekund, np. 2026-11-27T00:00:00+01:00.
+    Domyślnie: koniec = dziś, początek = HISTORY_DEFAULT_DAYS-1 dni wcześniej.
+    Zbyt szeroki zakres serwer odrzuca: HTTP 409 AC0002."""
+    today = today or _dt.date.today()
+    end = _as_local_dt(date_to if date_to is not None else today, end_of_day=True)
+    if date_from is not None:
+        start = _as_local_dt(date_from, end_of_day=False)
+    else:
+        start = _as_local_dt(end.date() - _dt.timedelta(days=HISTORY_DEFAULT_DAYS - 1), end_of_day=False)
+    if start > end:
+        raise ValueError(f"data początkowa {start.isoformat()} jest po końcowej {end.isoformat()}")
+    return {"start": start.isoformat(), "end": end.isoformat()}
+
+
 # ---- katalog komponentów (ms-services/v1, to samo źródło co apka) → kształt v8-like
 _PLN_RE = re.compile(r"^\s*(\d+)(?:[.,](\d{1,2}))?")
 
@@ -684,6 +726,12 @@ class Play24:
     def deactivate(self, component_id, email=None, otp=None, auto_stepup=True):
         """WYŁĄCZ pakiet/usługę. Auto step-up passkeyem przy SCA."""
         return self._modify(component_id, "DEACTIVATE", email=email, otp=otp, auto_stepup=auto_stepup)
+
+    def history(self, date_from=None, date_to=None):
+        """Historia aktywności (CALLS/DATA/MESSAGES/PURCHASES) w zakresie dat — patrz history_range().
+        Sekcja DATA: jedna aktywność na dzień (date = lokalna północ, allAmount = suma dnia)."""
+        return self.raw("GET", "ms-activities", 2, "activities/{userId}/history",
+                        query=history_range(date_from, date_to))
 
     # ---- wygodne podsumowanie do monitoringu
     def counters(self):
